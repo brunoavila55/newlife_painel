@@ -66,6 +66,8 @@ Handler não chama o MK direto, e regra de agrupamento não fica em `mk`.
 | Placa, PON, CTO | versão 2.0 (OLT) | sempre `null` por enquanto |
 
 - `WSMKContratosPorCliente` (V1) é a reserva da V2: só lista contratos ativos e não traz o status.
+- **Só contratos com status `Ativo` são enviados** (decisão do dono). Conexão ligada a um contrato suspenso ou
+  cancelado sai com `contrato: null`.
 - Conexão e contrato se ligam por `contrato` = `codcontrato`; `contrato` pode ser `null`.
 - `WSMKAtendimentos` não filtra por cliente: a lista de **30 dias** (0,2 s) fica 1 min em memória, já
   agrupada. Por isso não é copiada para o Postgres, que guarda só o registro de quem foi consultado.

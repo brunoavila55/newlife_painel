@@ -131,12 +131,18 @@ func (s *Servico) PorDocumento(ctx context.Context, documento string) (Painel, e
 
 func (s *Servico) completar(ctx context.Context, cliente *Cliente, avisos *avisos) {
 	contratos := map[string]Contrato{}
+	inativos := map[string]bool{}
 	var ordem []string
 	var wg sync.WaitGroup
 	wg.Go(func() {
 		lista, err := s.contratos(ctx, cliente.Codigo)
 		avisos.erro("contratos", err)
 		for _, c := range lista {
+			// O painel só mostra contratos ativos; sem status informado, mostra.
+			if c.Status != nil && !strings.EqualFold(*c.Status, "Ativo") {
+				inativos[c.Codigo] = true
+				continue
+			}
 			contratos[c.Codigo] = c
 			ordem = append(ordem, c.Codigo)
 		}
@@ -162,6 +168,10 @@ func (s *Servico) completar(ctx context.Context, cliente *Cliente, avisos *aviso
 	for i := range cliente.Conexoes {
 		ligacao := cliente.Conexoes[i].Contrato
 		if ligacao == nil {
+			continue
+		}
+		if inativos[ligacao.Codigo] {
+			cliente.Conexoes[i].Contrato = nil
 			continue
 		}
 		if contrato, ok := contratos[ligacao.Codigo]; ok {

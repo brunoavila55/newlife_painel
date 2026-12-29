@@ -50,10 +50,12 @@ func completo() map[string]string {
 		"/mk/WSMKConsultaDoc.rule": `{"status":"OK","CodigoPessoa":10,"Nome":"Cliente Teste","Situacao":"Ativo","PassSAC":"nao-pode-sair","Outros":[]}`,
 		"/mk/WSMKContratosPorClienteV2.rule": `{"status":"OK","Contratos":[
 			{"codcontrato":5,"plano_acesso":"500MB","status_contrato":"Ativo","previsao_vencimento":"2027-05-10","motivo_suspensao":null},
-			{"codcontrato":6,"plano_acesso":"TV","status_contrato":"Cancelado","previsao_vencimento":"2025-01-10"}]}`,
+			{"codcontrato":6,"plano_acesso":"TV","status_contrato":"Cancelado","previsao_vencimento":"2025-01-10"},
+			{"codcontrato":7,"plano_acesso":"Fixo","status_contrato":"Ativo"},
+			{"codcontrato":8,"plano_acesso":"300MB","status_contrato":"Suspenso"}]}`,
 		"/mk/WSMKConexoesPorCliente.rule": `{"status":"OK","Conexoes":[
 			{"codconexao":77,"contrato":"5","username":"cliente.a","bloqueada":"Não"},
-			{"codconexao":78,"contrato":null,"username":"cliente.b","bloqueada":"Sim","motivo_bloqueio":"Falta Pagamento"},
+			{"codconexao":78,"contrato":8,"username":"cliente.b","bloqueada":"Sim","motivo_bloqueio":"Falta Pagamento"},
 			{"codconexao":79,"contrato":null,"username":"cliente.c","bloqueada":"Não"}]}`,
 		"/mk/WSMKConsultaConexaoAutenticada.rule?77": `{"status":"OK","conexao":{"codconexao":77,"framedip":"10.0.0.9/32","tempo":"4 dias"}}`,
 		"/mk/WSMKConsultaConexaoAutenticada.rule?78": `{"status":"OK","conexao":{}}`,
@@ -78,13 +80,16 @@ func TestPainelCompleto(t *testing.T) {
 	if *bloqueada.Online || bloqueada.IP != nil || *bloqueada.Status != "bloqueada" || *bloqueada.MotivoBloqueio != "Falta Pagamento" {
 		t.Errorf("conexão bloqueada = %+v", bloqueada)
 	}
+	if bloqueada.Contrato != nil {
+		t.Errorf("contrato suspenso não deveria aparecer: %+v", bloqueada.Contrato)
+	}
 	if incerta.Online != nil {
 		t.Error("formato desconhecido não pode virar offline")
 	}
 	if len(p.Avisos) != 1 || !strings.Contains(p.Avisos[0], "online") {
 		t.Errorf("avisos = %v", p.Avisos)
 	}
-	if len(c.ContratosSemConexao) != 1 || c.ContratosSemConexao[0].Codigo != "6" {
+	if len(c.ContratosSemConexao) != 1 || c.ContratosSemConexao[0].Codigo != "7" {
 		t.Errorf("contratos sem conexão = %v", c.ContratosSemConexao)
 	}
 	if c.Atendimentos.Quantidade != 1 || c.OrdensServico.Quantidade != 1 || *c.OrdensServico.Itens[0].Descricao != "Reparo" {
