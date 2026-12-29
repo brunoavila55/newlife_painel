@@ -130,3 +130,31 @@ func TestErrosDoCadastro(t *testing.T) {
 		t.Errorf("falha do MK não pode virar 'não encontrado': %v", err)
 	}
 }
+
+func TestQuedaAntigaNaoEOffline(t *testing.T) {
+	cases := map[string]struct {
+		sessao string
+		online bool
+	}{
+		"queda antiga com retorno": {`"acctstart":"2026-12-26 08:00:00.0","dt_hr_parada":"2026-09-14 15:00:00.0","retornou":"S"`, true},
+		"queda antiga sem retorno": {`"acctstart":"2026-12-26 08:00:00.0","dt_hr_parada":"2026-09-14 15:00:00.0","retornou":"N"`, true},
+		"caiu e voltou":            {`"acctstart":"2026-12-26 08:00:00.0","dt_hr_parada":"2026-12-27 15:00:00.0","retornou":"S"`, true},
+		"caiu e não voltou":        {`"acctstart":"2026-12-26 08:00:00.0","dt_hr_parada":"2026-12-27 15:00:00.0","retornou":"N"`, false},
+		"sessão encerrada":         {`"acctstart":"2026-12-26 08:00:00.0","acctstop":"2026-12-27 15:00:00.0"`, false},
+	}
+	for nome, c := range cases {
+		t.Run(nome, func(t *testing.T) {
+			rotas := completo()
+			rotas["/mk/WSMKConsultaConexaoAutenticada.rule?77"] = `{"status":"OK","conexao":{"codconexao":77,"framedip":"10.0.0.9/32",` + c.sessao + `}}`
+			s, _ := servico(t, rotas)
+			p, err := s.PorDocumento(t.Context(), "52998224725")
+			if err != nil {
+				t.Fatal(err)
+			}
+			conexao := p.Clientes[0].Conexoes[0]
+			if *conexao.Online != c.online || (conexao.IP != nil) != c.online {
+				t.Errorf("online = %v, ip = %v", *conexao.Online, conexao.IP)
+			}
+		})
+	}
+}

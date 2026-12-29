@@ -106,6 +106,8 @@ Handler não chama o MK direto, e regra de agrupamento não fica em `mk`.
 - Códigos vêm ora como número, ora como texto: aceitar os dois.
 - `WSMKConsultaConexaoAutenticada`: o nosso MK responde em `"conexao"` (`{}` se não há sessão); a documentação
   mostra uma lista em `"Agendas:"`, com dois-pontos. O código aceita os dois.
+- `dt_hr_parada` é a **última queda**, não o fim da sessão: pode ser de meses atrás com o cliente online. Só
+  indica offline se for depois de `acctstart` e `retornou` não for `S`.
 - "Não localizado" (rotas `.rule`) e "Pessoa não encontrada" (core-api, HTTP 400) viram `mk.ErrNaoEncontrado`.
 - **Somente endpoints de consulta.** Nada que crie, altere, bloqueie ou desbloqueie.
 - Documentação: https://mkloud.atlassian.net/wiki/spaces/MK30/pages/48699908/APIs+gerais

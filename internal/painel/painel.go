@@ -266,13 +266,24 @@ func (s *Servico) sessao(ctx context.Context, conexao *Conexao) error {
 			continue
 		}
 		ip := strings.TrimSuffix(mk.Texto(sessao["framedip"]), "/32")
-		aberta := mk.Texto(sessao["dt_hr_parada"]) == "" && mk.Texto(sessao["acctstop"]) == ""
-		if aberta && (ip != "" || mk.Texto(sessao["acctstart"]) != "") {
+		if !caiu(sessao) && (ip != "" || mk.Texto(sessao["acctstart"]) != "") {
 			conexao.Online, conexao.IP, conexao.TempoConectado = ponteiro(true), opcional(ip), opcional(sessao["tempo"])
 			return nil
 		}
 	}
 	return nil
+}
+
+// caiu diz se a sessão terminou. dt_hr_parada é a última queda registrada, que
+// pode ser de meses atrás: só vale se for depois do início da sessão atual e
+// sem retorno. As datas vêm como "AAAA-MM-DD HH:MM:SS", então comparam como texto.
+func caiu(sessao map[string]any) bool {
+	if mk.Texto(sessao["acctstop"]) != "" {
+		return true
+	}
+	parada := mk.Texto(sessao["dt_hr_parada"])
+	voltou := strings.HasPrefix(strings.ToUpper(mk.Texto(sessao["retornou"])), "S")
+	return parada != "" && !voltou && parada > mk.Texto(sessao["acctstart"])
 }
 
 func (s *Servico) ordensServico(ctx context.Context, cdCliente string) (*Lista, error) {
