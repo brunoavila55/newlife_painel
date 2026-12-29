@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · Painel Newlife</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main class="entrar">
+  <h1>Painel Newlife</h1>
+  <form method="post" action="/entrar">
+    <label for="senha">Senha</label>
+    <input id="senha" name="senha" type="password" autocomplete="current-password" required autofocus>
+    {{if .}}<p class="aviso erro" role="alert">{{.}}</p>{{end}}
+    <button>Entrar</button>
+  </form>
+</main>
+</body>
+</html>

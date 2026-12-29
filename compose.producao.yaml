@@ -1,0 +1,19 @@
+# Uso na VM, atrás do Traefik:
+#   docker compose -f compose.yaml -f compose.producao.yaml up -d --build
+# Só /v1/painel fica público. A tela de teste não é publicada.
+services:
+  painel:
+    ports: !reset []
+    networks: [default, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - "traefik.http.routers.newlife-painel.rule=Host(`${PAINEL_DOMINIO:?preencha PAINEL_DOMINIO no .env}`) && Path(`/v1/painel`)"
+      - traefik.http.routers.newlife-painel.entrypoints=websecure
+      - traefik.http.routers.newlife-painel.tls=true
+      - traefik.http.routers.newlife-painel.tls.certresolver=letsencrypt
+      - traefik.http.services.newlife-painel.loadbalancer.server.port=8080
+
+networks:
+  proxy:
+    external: true

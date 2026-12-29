@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste do MK · Painel Newlife</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Teste das consultas ao MK</h1>
+  <form method="post" action="/sair"><button class="discreto">Sair</button></form>
+</header>
+<main>
+  {{if not .MKConfigurado}}
+  <p class="aviso erro">Faltam as credenciais do MK. Preencha <code>MK_USER_ACCESS_TOKEN</code> e <code>MK_WEBSERVICE_COUNTER_PASSWORD</code> no arquivo <code>.env</code> e rode <code>docker compose up -d --force-recreate painel</code>.</p>
+  {{end}}
+  <form id="busca">
+    <div>
+      <label for="tipo">Buscar por</label>
+      <select id="tipo">
+        <option value="documento">CPF ou CNPJ</option>
+        <option value="codigo">Código do cliente</option>
+      </select>
+    </div>
+    <div class="cresce">
+      <label for="valor">CPF, CNPJ ou código</label>
+      <input id="valor" autocomplete="off" inputmode="numeric" required autofocus>
+    </div>
+    <button id="consultar">Consultar</button>
+  </form>
+  <p id="situacao" role="status"></p>
+  <div id="resultado"></div>
+</main>
+</body>
+</html>

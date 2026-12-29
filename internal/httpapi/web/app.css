@@ -1,0 +1,42 @@
+:root {
+  color-scheme: light dark;
+  --fundo: light-dark(#f6f7f9, #14171c);
+  --caixa: light-dark(#fff, #1d2128);
+  --texto: light-dark(#1c2330, #e6e9ee);
+  --fraco: light-dark(#596273, #a0a9b8);
+  --linha: light-dark(#d9dde4, #343a45);
+  --acao: light-dark(#1759b8, #2b6fd1);
+  --erro: light-dark(#a81e1e, #ff9b93);
+  --ok: light-dark(#17693a, #7fd8a2);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.5 system-ui, sans-serif; }
+header, main { max-width: 70rem; margin: 0 auto; padding: 1rem; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+h1 { font-size: 1.3rem; margin: 0; }
+h2 { font-size: 1rem; margin: 0; }
+label { display: block; font-size: .875rem; color: var(--fraco); margin-bottom: .25rem; }
+input, select, button { font: inherit; height: 2.6rem; padding: 0 .75rem; border-radius: 6px; border: 1px solid var(--linha); background: var(--caixa); color: var(--texto); }
+input { width: 100%; }
+button { background: var(--acao); border-color: var(--acao); color: #fff; cursor: pointer; }
+button.discreto { background: none; color: var(--texto); border-color: var(--linha); }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 2px solid var(--acao); outline-offset: 2px; }
+.entrar { max-width: 22rem; margin-top: 15vh; }
+.entrar h1 { margin-bottom: 1rem; }
+.entrar button { width: 100%; margin-top: 1rem; }
+#busca { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.cresce { flex: 1 1 14rem; }
+.aviso { padding: .75rem; border: 1px solid var(--linha); border-radius: 6px; background: var(--caixa); }
+.erro { color: var(--erro); }
+.ok { color: var(--ok); }
+.cadastros { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+section { background: var(--caixa); border: 1px solid var(--linha); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+.topo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
+.rota, .nota { color: var(--fraco); font-size: .875rem; margin: .25rem 0 0; overflow-wrap: anywhere; }
+.tabela { overflow-x: auto; margin-top: .75rem; }
+table { border-collapse: collapse; font-size: .875rem; }
+th, td { text-align: left; padding: .4rem .75rem .4rem 0; border-bottom: 1px solid var(--linha); white-space: nowrap; }
+details { margin-top: .75rem; }
+summary { cursor: pointer; }
+pre { overflow: auto; max-height: 28rem; margin: .5rem 0 0; font-size: .8125rem; line-height: 1.45; }
